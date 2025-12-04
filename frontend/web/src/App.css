@@ -1,0 +1,227 @@
+/* Import Google Fonts for OCF styling */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700&family=Archivo:wght@400;500;600&family=Poppins:wght@300;400;500;600&display=swap');
+
+/* Root variables for OCF brand colors */
+:root {
+  --ocf-primary: #d95931;
+  --ocf-primary-dark: #c04420;
+  --ocf-primary-light: #e86d47;
+  --ocf-background: rgb(247, 248, 239);
+  --ocf-background-dark: #f0f1e6;
+  --ocf-text-primary: #222222;
+  --ocf-text-secondary: #666666;
+  --ocf-forest: #228b22;
+  --ocf-wood: #8b4513;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ocf-background);
+  /* Remove any centering - navigation should be at top */
+}
+
+.App-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f7f8ef 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 80px;
+  border-bottom: 3px solid var(--ocf-primary);
+}
+
+.main-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  height: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  font-family: 'Roboto Slab', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ocf-primary);
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.nav-brand:hover {
+  transform: scale(1.05);
+}
+
+.nav-logo {
+  height: 60px;
+  width: auto;
+  margin-right: 12px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.nav-links a {
+  font-family: 'Archivo', sans-serif;
+  color: var(--ocf-text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 24px;
+  transition: all 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: var(--ocf-primary);
+  background-color: rgba(217, 89, 49, 0.1);
+}
+
+.App-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.home-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, var(--ocf-background) 0%, var(--ocf-background-dark) 100%);
+}
+
+.App-header h1 {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.App-header p {
+  color: #666;
+  font-size: 1.2rem;
+}
+
+.status {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.status h2 {
+  color: #333;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.status ul {
+  list-style: none;
+  padding: 0;
+}
+
+.status li {
+  padding: 0.5rem 0;
+  color: #555;
+  font-size: 1.1rem;
+}
+
+.status li::before {
+  content: "✓ ";
+  color: var(--ocf-forest);
+  font-weight: bold;
+  margin-right: 0.5rem;
+}
+
+.home-logo {
+  width: 280px;
+  height: auto;
+  margin-bottom: 24px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.1));
+}
+
+.home-page h1 {
+  font-family: 'Roboto Slab', serif;
+  color: var(--ocf-primary);
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.home-page p {
+  font-family: 'Archivo', sans-serif;
+  color: var(--ocf-text-secondary);
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+  max-width: 600px;
+}
+
+.home-page .status {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  max-width: 500px;
+  width: 100%;
+}
+
+.home-actions {
+  margin-top: 2rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 32px;
+  text-decoration: none;
+  border-radius: 25px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-primary {
+  background: var(--ocf-primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary:hover {
+  background: var(--ocf-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(217, 89, 49, 0.3);
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--ocf-primary);
+  border: 2px solid var(--ocf-primary);
+  margin: 0 10px;
+}
+
+.btn-secondary:hover {
+  background: var(--ocf-primary);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(217, 89, 49, 0.3);
+}
+
+.home-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}

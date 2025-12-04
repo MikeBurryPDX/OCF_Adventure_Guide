@@ -1,0 +1,232 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Oregon Country Fair - Extended Boundaries",
+        "type": "fairgrounds",
+        "address": "24207 Hwy 126, Veneta, OR 97487",
+        "area_acres": 520,
+        "established": 1969,
+        "description": "OCF main fairgrounds, parking areas, and surrounding campsites",
+        "layers": ["base", "public", "restricted"],
+        "zoom_min": 10,
+        "zoom_max": 20
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-123.395, 44.067],
+          [-123.365, 44.067],
+          [-123.365, 44.055],
+          [-123.395, 44.055],
+          [-123.395, 44.067]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Main Fairgrounds",
+        "type": "fairgrounds-core",
+        "description": "Core fairground area with vendor booths and stages - aligned with Strawberry Lane, East 13th, Sesame Street"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-123.3730, 44.0600],
+          [-123.3720, 44.0605],
+          [-123.3705, 44.0608],
+          [-123.3690, 44.0605],
+          [-123.3675, 44.0602],
+          [-123.3660, 44.0598],
+          [-123.3650, 44.0590],
+          [-123.3645, 44.0580],
+          [-123.3642, 44.0565],
+          [-123.3645, 44.0550],
+          [-123.3650, 44.0540],
+          [-123.3660, 44.0532],
+          [-123.3675, 44.0528],
+          [-123.3690, 44.0525],
+          [-123.3705, 44.0528],
+          [-123.3720, 44.0532],
+          [-123.3730, 44.0540],
+          [-123.3735, 44.0550],
+          [-123.3738, 44.0565],
+          [-123.3735, 44.0580],
+          [-123.3730, 44.0590],
+          [-123.3730, 44.0600]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Main Entrance",
+        "type": "entrance",
+        "access": "public"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-123.3766, 44.0566]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "North Parking",
+        "type": "parking",
+        "capacity": 2500
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-123.3730, 44.0610],
+          [-123.3710, 44.0610],
+          [-123.3710, 44.0595],
+          [-123.3730, 44.0595],
+          [-123.3730, 44.0610]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "South Parking",
+        "type": "parking",
+        "capacity": 2500
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-123.3730, 44.0535],
+          [-123.3710, 44.0535],
+          [-123.3710, 44.0520],
+          [-123.3730, 44.0520],
+          [-123.3730, 44.0535]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Long Tom River",
+        "type": "natural_feature",
+        "feature_type": "river"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-123.3840, 44.0610],
+          [-123.3830, 44.0600],
+          [-123.3825, 44.0590],
+          [-123.3822, 44.0580],
+          [-123.3820, 44.0570],
+          [-123.3822, 44.0560],
+          [-123.3825, 44.0550],
+          [-123.3830, 44.0540],
+          [-123.3840, 44.0530],
+          [-123.3850, 44.0520]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chela Mela Meadow",
+        "type": "landmark",
+        "description": "Large meadow area for gatherings"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-123.3715, 44.0585],
+          [-123.3705, 44.0585],
+          [-123.3705, 44.0575],
+          [-123.3715, 44.0575],
+          [-123.3715, 44.0585]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sun Path",
+        "type": "path",
+        "description": "Primary path through fairgrounds"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-123.3720, 44.0590],
+          [-123.3710, 44.0585],
+          [-123.3700, 44.0580],
+          [-123.3690, 44.0575],
+          [-123.3680, 44.0570]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Phun Way",
+        "type": "path",
+        "description": "Entertainment area path"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-123.3695, 44.0595],
+          [-123.3690, 44.0585],
+          [-123.3685, 44.0575],
+          [-123.3680, 44.0565]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Breeze Way",
+        "type": "path",
+        "area": "Xavanadu",
+        "description": "Shaded path in Xavanadu area"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-123.3675, 44.0560],
+          [-123.3670, 44.0555],
+          [-123.3665, 44.0550],
+          [-123.3660, 44.0545]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dragon Admissions",
+        "type": "entrance",
+        "area": "Dragon Plaza",
+        "access": "public",
+        "description": "Dragon Plaza entrance and admissions"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-123.3710, 44.0555]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Refer Bridge",
+        "type": "landmark",
+        "description": "Bridge crossing over Long Tom River"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-123.3825, 44.0565]
+      }
+    }
+  ]
+}

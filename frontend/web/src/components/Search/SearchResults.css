@@ -1,0 +1,270 @@
+.search-results {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.results-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.results-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.results-count {
+  font-size: 14px;
+  color: #666;
+  background: #f5f5f5;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+.results-list {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.result-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.result-item:hover {
+  background: #f9f9f9;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 16px;
+  min-width: 40px;
+}
+
+.type-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.category-icon {
+  font-size: 16px;
+}
+
+.result-content {
+  flex: 1;
+}
+
+.result-name {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.result-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #666;
+}
+
+.separator {
+  color: #ccc;
+}
+
+.result-type {
+  text-transform: capitalize;
+  padding: 2px 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.result-category,
+.result-subcategory {
+  text-transform: capitalize;
+}
+
+.result-description {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.result-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.metadata-item {
+  padding: 4px 8px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+.metadata-item.available {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: 16px;
+}
+
+.result-distance {
+  font-size: 14px;
+  color: #999;
+  white-space: nowrap;
+}
+
+.view-on-map {
+  padding: 8px;
+  background: #667eea;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.view-on-map:hover {
+  background: #5568d3;
+  transform: scale(1.1);
+}
+
+/* Loading state */
+.search-results.loading {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spinner-large {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f0f0f0;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+/* Error state */
+.search-results.error {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.error-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.error-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.error-message p {
+  color: #666;
+  margin: 0;
+}
+
+/* Empty state */
+.search-results.empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px 0;
+  color: #333;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #666;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .results-list {
+    max-height: calc(100vh - 200px);
+  }
+
+  .result-item {
+    padding: 12px 16px;
+  }
+
+  .result-icon {
+    margin-right: 12px;
+  }
+
+  .type-icon {
+    font-size: 20px;
+  }
+
+  .result-name {
+    font-size: 15px;
+  }
+
+  .result-details {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+
+  .result-actions {
+    margin-left: 8px;
+  }
+}

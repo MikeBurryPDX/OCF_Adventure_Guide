@@ -1,0 +1,132 @@
+services:
+  # PostgreSQL with PostGIS
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: ocf-postgres
+    environment:
+      POSTGRES_DB: ocf_db
+      POSTGRES_USER: ocf_user
+      POSTGRES_PASSWORD: ocf_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/:/docker-entrypoint-initdb.d/
+    networks:
+      - ocf-network
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:7-alpine
+    container_name: ocf-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - ocf-network
+
+  # MinIO for S3-compatible storage
+  minio:
+    image: minio/minio:latest
+    container_name: ocf-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - ocf-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ocf-backend
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://ocf_user:ocf_password@postgres:5432/ocf_db
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://minio:9000
+      # JWT Configuration
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-this-in-production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-your-super-secret-refresh-key-change-this-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      # Two-Factor Authentication
+      TWO_FACTOR_APP_NAME: ${TWO_FACTOR_APP_NAME:-OCF Maps}
+      # Apple OAuth Configuration - Replace with your actual values
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-com.example.ocfmaps}  # Your Bundle ID
+      APPLE_CLIENT_SECRET: ${APPLE_CLIENT_SECRET:-}  # Optional for native apps
+      APPLE_CALLBACK_URL: ${APPLE_CALLBACK_URL:-http://localhost:4000/api/auth/apple/callback}
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+      - redis
+      - minio
+    networks:
+      - ocf-network
+
+  # Frontend Web App
+  frontend:
+    build:
+      context: ./frontend/web
+      dockerfile: Dockerfile
+    container_name: ocf-frontend
+    environment:
+      REACT_APP_API_URL: http://localhost:4000
+      REACT_APP_TILES_URL: http://localhost:8080
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend/web:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - ocf-network
+
+  # Tile Server
+  tileserver:
+    image: maptiler/tileserver-gl:latest
+    container_name: ocf-tileserver
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infrastructure/tiles-server/data:/data
+      - ./infrastructure/tiles-server/config.json:/config.json
+    command: --config /config.json
+    networks:
+      - ocf-network
+
+  # pgAdmin for database management (development only)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ocf-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ocf.org
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - ocf-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+
+networks:
+  ocf-network:
+    driver: bridge

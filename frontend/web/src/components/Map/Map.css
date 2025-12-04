@@ -1,0 +1,119 @@
+.map-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.map-info {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 8px 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-size: 12px;
+  color: #333;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.map-coordinates {
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+/* Custom marker styles */
+.vendor-marker,
+.poi-marker,
+.parking-marker,
+.campsite-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  border: 2px solid #fff;
+}
+
+.vendor-marker {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.poi-marker {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.parking-marker {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.campsite-marker {
+  background: linear-gradient(135deg, #68c93d 0%, #34a853 100%);
+}
+
+/* Popup styles */
+.map-popup {
+  padding: 8px;
+  min-width: 200px;
+}
+
+.map-popup h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.map-popup p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.map-popup p strong {
+  color: #333;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.badge.food-vendor {
+  background: #FF6B6B;
+  color: white;
+}
+
+/* MapLibre popup overrides */
+.maplibregl-popup {
+  max-width: 300px !important;
+}
+
+.maplibregl-popup-content {
+  padding: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.maplibregl-popup-close-button {
+  font-size: 18px;
+  padding: 8px;
+  color: #666;
+}
+
+.maplibregl-popup-close-button:hover {
+  color: #333;
+  background: rgba(0, 0, 0, 0.05);
+}

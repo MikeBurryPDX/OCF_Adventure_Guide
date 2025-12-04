@@ -1,0 +1,682 @@
+# OCF GraphQL Schema
+# Oregon Country Fair Mapping & Crew Management System
+
+scalar DateTime
+scalar JSON
+scalar Upload
+
+# ==================== ENUMS ====================
+
+enum UserRole {
+  GUEST
+  VISITOR
+  STAFF
+  LEAD
+  ADMIN
+  DEVELOPER
+  STAFF_ADMIN
+  VENDOR_ADMIN
+  ENTERTAINMENT_ADMIN
+}
+
+enum StaffType {
+  STAFF
+  STAFF_SO
+  VENDOR
+  VENDOR_SO
+  ENTERTAINER
+  ENTERTAINER_SO
+}
+
+enum PrivacyLevel {
+  PUBLIC
+  CREW_ONLY
+  STAFF_ONLY
+  PRIVATE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum NotificationType {
+  EMERGENCY
+  ANNOUNCEMENT
+  CREW_UPDATE
+  BOOTH_UPDATE
+  SYSTEM
+}
+
+# ==================== TYPES ====================
+
+type User {
+  id: ID!
+  email: String!
+  username: String
+  firstName: String!
+  lastName: String!
+  displayName: String!
+  role: UserRole!
+  staffType: StaffType
+  bio: String
+  phone: String
+  profilePicture: String
+  profileVisibility: PrivacyLevel!
+  locationVisibility: PrivacyLevel!
+  contactVisibility: PrivacyLevel!
+  searchable: Boolean!
+  isActive: Boolean!
+  isBanned: Boolean!
+  twoFactorEnabled: Boolean!
+  lastLoginAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+
+  # Relationships
+  crews: [CrewMember!]!
+  booths: [BoothAssignment!]!
+  parkingSpots: [ParkingSpot!]!
+  campsites: [Campsite!]!
+  notifications(unreadOnly: Boolean): [Notification!]!
+}
+
+type Crew {
+  id: ID!
+  name: String!
+  description: String
+  type: String!
+  maxMembers: Int
+  requiresApproval: Boolean!
+  isActive: Boolean!
+  contactEmail: String
+  contactPhone: String
+  meetingLocation: String
+  meetingTime: String
+  specialInstructions: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+
+  # Relationships
+  members: [CrewMember!]!
+  memberCount: Int!
+  leads: [User!]!
+  booths: [Booth!]!
+  announcements: [Announcement!]!
+}
+
+type CrewMember {
+  id: ID!
+  user: User!
+  crew: Crew!
+  role: String!
+  joinedAt: DateTime!
+  approvedAt: DateTime
+  approvedBy: User
+  isActive: Boolean!
+  notes: String
+}
+
+type Booth {
+  id: ID!
+  name: String!
+  description: String
+  category: String!
+  subcategory: String
+  boothNumber: String
+  location: Point
+  size: String
+  powerAvailable: Boolean!
+  waterAvailable: Boolean!
+  isAccessible: Boolean!
+  maxOccupancy: Int
+  setupInstructions: String
+  teardownInstructions: String
+  specialRequirements: String
+  contactEmail: String
+  contactPhone: String
+  hours: JSON
+  website: String
+  socialMedia: JSON
+  images: [String!]
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+
+  # Relationships
+  crew: Crew
+  assignments: [BoothAssignment!]!
+  currentVendor: User
+}
+
+type BoothAssignment {
+  id: ID!
+  booth: Booth!
+  user: User!
+  year: Int!
+  startDate: DateTime!
+  endDate: DateTime!
+  isActive: Boolean!
+  notes: String
+  createdAt: DateTime!
+}
+
+type ParkingSpot {
+  id: ID!
+  name: String!
+  zone: String!
+  spotNumber: String
+  location: Point
+  type: String!
+  isAccessible: Boolean!
+  isReserved: Boolean!
+  maxVehicleSize: String
+  notes: String
+
+  # Relationships
+  assignedTo: User
+  reservations: [ParkingReservation!]!
+}
+
+type Campsite {
+  id: ID!
+  name: String!
+  area: String!
+  siteNumber: String
+  location: Point
+  type: String!
+  capacity: Int!
+  hasElectric: Boolean!
+  hasWater: Boolean!
+  hasShowers: Boolean!
+  hasToilets: Boolean!
+  isAccessible: Boolean!
+  fireRingAvailable: Boolean!
+  notes: String
+  images: [String!]
+
+  # Relationships
+  assignedTo: User
+  crew: Crew
+  reservations: [CampsiteReservation!]!
+}
+
+type POI {
+  id: ID!
+  name: String!
+  description: String
+  category: String!
+  location: Point!
+  icon: String
+  hours: JSON
+  isEmergency: Boolean!
+  isAccessible: Boolean!
+  contactPhone: String
+  additionalInfo: JSON
+  images: [String!]
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Notification {
+  id: ID!
+  type: NotificationType!
+  title: String!
+  message: String!
+  priority: Int!
+  data: JSON
+  isRead: Boolean!
+  readAt: DateTime
+  expiresAt: DateTime
+  createdAt: DateTime!
+
+  # Relationships
+  user: User!
+  sender: User
+}
+
+type Announcement {
+  id: ID!
+  title: String!
+  content: String!
+  priority: Int!
+  startsAt: DateTime!
+  endsAt: DateTime
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+
+  # Relationships
+  author: User!
+  crew: Crew
+}
+
+type RegistrationRequest {
+  id: ID!
+  type: String! # crew_join, booth_vendor, campsite_request, etc.
+  status: RequestStatus!
+  requestData: JSON!
+  notes: String
+  processedAt: DateTime
+  createdAt: DateTime!
+
+  # Relationships
+  requester: User!
+  processedBy: User
+  crew: Crew
+  booth: Booth
+}
+
+# ==================== GEOMETRY TYPES ====================
+
+type Point {
+  type: String!
+  coordinates: [Float!]!
+}
+
+type LineString {
+  type: String!
+  coordinates: [[Float!]!]!
+}
+
+type Polygon {
+  type: String!
+  coordinates: [[[Float!]!]!]!
+}
+
+# ==================== MAP TYPES ====================
+
+type MapLayer {
+  id: ID!
+  name: String!
+  type: String! # base, overlay, restricted, private
+  visibility: PrivacyLevel!
+  minZoom: Int!
+  maxZoom: Int!
+  style: JSON!
+  data: JSON
+  isActive: Boolean!
+}
+
+type MapBounds {
+  north: Float!
+  south: Float!
+  east: Float!
+  west: Float!
+}
+
+# ==================== SEARCH & FILTER TYPES ====================
+
+input UserFilter {
+  role: UserRole
+  staffType: StaffType
+  searchable: Boolean
+  isActive: Boolean
+  crew: ID
+}
+
+input BoothFilter {
+  category: String
+  subcategory: String
+  crew: ID
+  hasVendor: Boolean
+  isActive: Boolean
+}
+
+input POIFilter {
+  category: String
+  isEmergency: Boolean
+  isAccessible: Boolean
+  isActive: Boolean
+}
+
+# ==================== PAGINATION ====================
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+  totalCount: Int!
+}
+
+type UserConnection {
+  edges: [UserEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UserEdge {
+  node: User!
+  cursor: String!
+}
+
+# ==================== AUTH TYPES ====================
+
+type AuthPayload {
+  user: User!
+  tokens: TokenPair!
+}
+
+type TokenPair {
+  accessToken: String!
+  refreshToken: String!
+  expiresIn: Int!
+  tokenType: String!
+}
+
+type TwoFactorSetup {
+  secret: String!
+  qrCode: String!
+}
+
+# ==================== QUERIES ====================
+
+type Query {
+  # User queries
+  me: User
+  user(id: ID!): User
+  users(filter: UserFilter, first: Int, after: String): UserConnection!
+
+  # Crew queries
+  crew(id: ID!): Crew
+  crews(isActive: Boolean): [Crew!]!
+  myCrews: [CrewMember!]!
+
+  # Booth queries
+  booth(id: ID!): Booth
+  booths(filter: BoothFilter): [Booth!]!
+  myBooths: [BoothAssignment!]!
+
+  # Location queries
+  parkingSpots(zone: String, available: Boolean): [ParkingSpot!]!
+  myParkingSpots: [ParkingSpot!]!
+
+  campsites(area: String, available: Boolean): [Campsite!]!
+  myCampsites: [Campsite!]!
+
+  pois(filter: POIFilter): [POI!]!
+  nearbyPOIs(lat: Float!, lng: Float!, radius: Float!): [POI!]!
+
+  # Map queries
+  mapLayers(type: String): [MapLayer!]!
+  mapBounds: MapBounds!
+
+  # Notification queries
+  notifications(unreadOnly: Boolean): [Notification!]!
+  unreadNotificationCount: Int!
+
+  # Announcement queries
+  announcements(crew: ID, active: Boolean): [Announcement!]!
+
+  # Registration queries
+  registrationRequests(status: RequestStatus, type: String): [RegistrationRequest!]!
+  myRegistrationRequests: [RegistrationRequest!]!
+
+  # Search
+  search(query: String!, types: [String!]): JSON!
+}
+
+# ==================== MUTATIONS ====================
+
+type Mutation {
+  # Auth mutations
+  register(input: RegisterInput!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  logout: Boolean!
+  refreshTokens(refreshToken: String!): TokenPair!
+  changePassword(currentPassword: String!, newPassword: String!): Boolean!
+
+  # 2FA mutations
+  enable2FA: TwoFactorSetup!
+  confirm2FA(code: String!): [String!]! # Returns recovery codes
+  disable2FA(password: String!): Boolean!
+  verify2FA(userId: ID!, code: String!, tempToken: String!): AuthPayload!
+
+  # User mutations
+  updateProfile(input: UpdateProfileInput!): User!
+  uploadProfilePicture(file: Upload!): String!
+  updatePrivacySettings(input: PrivacySettingsInput!): User!
+
+  # Crew mutations
+  createCrew(input: CreateCrewInput!): Crew!
+  updateCrew(id: ID!, input: UpdateCrewInput!): Crew!
+  joinCrew(crewId: ID!, message: String): RegistrationRequest!
+  leaveCrew(crewId: ID!): Boolean!
+  approveMember(crewId: ID!, userId: ID!): CrewMember!
+  removeMember(crewId: ID!, userId: ID!): Boolean!
+
+  # Booth mutations
+  createBooth(input: CreateBoothInput!): Booth!
+  updateBooth(id: ID!, input: UpdateBoothInput!): Booth!
+  assignBooth(boothId: ID!, userId: ID!, year: Int!): BoothAssignment!
+  unassignBooth(boothId: ID!): Boolean!
+  requestBoothVendor(boothId: ID!, message: String!): RegistrationRequest!
+
+  # Location mutations
+  reserveParkingSpot(spotId: ID!, startDate: DateTime!, endDate: DateTime!): ParkingReservation!
+  cancelParkingReservation(reservationId: ID!): Boolean!
+
+  reserveCampsite(siteId: ID!, startDate: DateTime!, endDate: DateTime!): CampsiteReservation!
+  cancelCampsiteReservation(reservationId: ID!): Boolean!
+
+  # POI mutations
+  createPOI(input: CreatePOIInput!): POI!
+  updatePOI(id: ID!, input: UpdatePOIInput!): POI!
+  deletePOI(id: ID!): Boolean!
+
+  # Notification mutations
+  markNotificationRead(id: ID!): Notification!
+  markAllNotificationsRead: Boolean!
+  sendNotification(input: SendNotificationInput!): Notification!
+
+  # Announcement mutations
+  createAnnouncement(input: CreateAnnouncementInput!): Announcement!
+  updateAnnouncement(id: ID!, input: UpdateAnnouncementInput!): Announcement!
+  deleteAnnouncement(id: ID!): Boolean!
+
+  # Registration mutations
+  processRegistrationRequest(id: ID!, approved: Boolean!, notes: String): RegistrationRequest!
+  cancelRegistrationRequest(id: ID!): Boolean!
+}
+
+# ==================== SUBSCRIPTIONS ====================
+
+type Subscription {
+  # Real-time notifications
+  notificationReceived: Notification!
+
+  # Crew updates
+  crewUpdated(crewId: ID!): Crew!
+  crewMemberJoined(crewId: ID!): CrewMember!
+  crewMemberLeft(crewId: ID!): CrewMember!
+
+  # Announcement updates
+  announcementCreated(crewId: ID): Announcement!
+
+  # Emergency broadcasts
+  emergencyAlert: Notification!
+
+  # Map updates
+  mapLayerUpdated(layerId: ID!): MapLayer!
+}
+
+# ==================== INPUT TYPES ====================
+
+input RegisterInput {
+  email: String!
+  password: String!
+  firstName: String!
+  lastName: String!
+  username: String
+}
+
+input UpdateProfileInput {
+  firstName: String
+  lastName: String
+  displayName: String
+  bio: String
+  phone: String
+}
+
+input PrivacySettingsInput {
+  profileVisibility: PrivacyLevel
+  locationVisibility: PrivacyLevel
+  contactVisibility: PrivacyLevel
+  searchable: Boolean
+}
+
+input CreateCrewInput {
+  name: String!
+  description: String
+  type: String!
+  maxMembers: Int
+  requiresApproval: Boolean
+  contactEmail: String
+  contactPhone: String
+  meetingLocation: String
+  meetingTime: String
+  specialInstructions: String
+}
+
+input UpdateCrewInput {
+  name: String
+  description: String
+  maxMembers: Int
+  requiresApproval: Boolean
+  contactEmail: String
+  contactPhone: String
+  meetingLocation: String
+  meetingTime: String
+  specialInstructions: String
+  isActive: Boolean
+}
+
+input CreateBoothInput {
+  name: String!
+  description: String
+  category: String!
+  subcategory: String
+  boothNumber: String
+  location: PointInput
+  size: String
+  powerAvailable: Boolean
+  waterAvailable: Boolean
+  isAccessible: Boolean
+  maxOccupancy: Int
+  setupInstructions: String
+  teardownInstructions: String
+  specialRequirements: String
+  contactEmail: String
+  contactPhone: String
+  hours: JSON
+  website: String
+  socialMedia: JSON
+}
+
+input UpdateBoothInput {
+  name: String
+  description: String
+  category: String
+  subcategory: String
+  location: PointInput
+  size: String
+  powerAvailable: Boolean
+  waterAvailable: Boolean
+  isAccessible: Boolean
+  maxOccupancy: Int
+  setupInstructions: String
+  teardownInstructions: String
+  specialRequirements: String
+  contactEmail: String
+  contactPhone: String
+  hours: JSON
+  website: String
+  socialMedia: JSON
+  isActive: Boolean
+}
+
+input CreatePOIInput {
+  name: String!
+  description: String
+  category: String!
+  location: PointInput!
+  icon: String
+  hours: JSON
+  isEmergency: Boolean
+  isAccessible: Boolean
+  contactPhone: String
+  additionalInfo: JSON
+}
+
+input UpdatePOIInput {
+  name: String
+  description: String
+  category: String
+  location: PointInput
+  icon: String
+  hours: JSON
+  isEmergency: Boolean
+  isAccessible: Boolean
+  contactPhone: String
+  additionalInfo: JSON
+  isActive: Boolean
+}
+
+input PointInput {
+  type: String!
+  coordinates: [Float!]!
+}
+
+input CreateAnnouncementInput {
+  title: String!
+  content: String!
+  priority: Int
+  startsAt: DateTime!
+  endsAt: DateTime
+  crewId: ID
+}
+
+input UpdateAnnouncementInput {
+  title: String
+  content: String
+  priority: Int
+  startsAt: DateTime
+  endsAt: DateTime
+  isActive: Boolean
+}
+
+input SendNotificationInput {
+  userId: ID!
+  type: NotificationType!
+  title: String!
+  message: String!
+  priority: Int
+  data: JSON
+  expiresAt: DateTime
+}
+
+# Reservation types (for completeness)
+type ParkingReservation {
+  id: ID!
+  parkingSpot: ParkingSpot!
+  user: User!
+  startDate: DateTime!
+  endDate: DateTime!
+  status: String!
+  notes: String
+  createdAt: DateTime!
+}
+
+type CampsiteReservation {
+  id: ID!
+  campsite: Campsite!
+  user: User!
+  startDate: DateTime!
+  endDate: DateTime!
+  status: String!
+  notes: String
+  createdAt: DateTime!
+}
