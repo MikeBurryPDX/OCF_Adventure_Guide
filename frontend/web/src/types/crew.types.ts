@@ -15,6 +15,12 @@ export interface Crew {
   created_at: string;
   updated_at: string;
 
+  // Team fields from JOIN query
+  team_name?: string;
+  team_code?: string;
+  team_category?: string;
+  team_type?: string;
+
   // Relations
   team?: {
     id: string;

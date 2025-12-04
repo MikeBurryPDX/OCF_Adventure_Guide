@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Container,
   Typography,
@@ -28,6 +28,7 @@ import {
   Avatar,
   AvatarGroup,
   Tooltip,
+  Divider,
 } from '@mui/material';
 import {
   Search as SearchIcon,
@@ -63,6 +64,11 @@ interface Crew {
   banner_url?: string;
   created_at: string;
   updated_at: string;
+  team_id?: string;
+  team_name?: string;
+  team_code?: string;
+  team_category?: string;
+  team_type?: string;
 }
 
 interface UserCrew extends Crew {
@@ -81,6 +87,10 @@ const Crews: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [teamFilter, setTeamFilter] = useState('all');
+  const [teamCategories, setTeamCategories] = useState<string[]>([]);
+  const [teams, setTeams] = useState<any[]>([]);
+  const [groupByTeam, setGroupByTeam] = useState(true);
   const [recruitingOnly, setRecruitingOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
@@ -90,6 +100,8 @@ const Crews: React.FC = () => {
 
   useEffect(() => {
     fetchCrews();
+    fetchTeamCategories();
+    fetchTeams();
     if (user) {
       fetchUserCrews();
     }
@@ -98,11 +110,15 @@ const Crews: React.FC = () => {
   const fetchCrews = async () => {
     try {
       setLoading(true);
+      console.log('Fetching crews from:', 'http://localhost:4000/api/crews');
       const response = await fetch('http://localhost:4000/api/crews');
+      console.log('Response status:', response.status);
       if (!response.ok) throw new Error('Failed to fetch crews');
       const data = await response.json();
-      setCrews(data.data);
+      console.log('Crews data received:', data);
+      setCrews(data.data || []);
     } catch (err) {
+      console.error('Error fetching crews:', err);
       setError(err instanceof Error ? err.message : 'Failed to load crews');
     } finally {
       setLoading(false);
@@ -134,6 +150,30 @@ const Crews: React.FC = () => {
       setUserCrews(data.data);
     } catch (err) {
       console.error('Failed to fetch user crews:', err);
+    }
+  };
+
+  const fetchTeamCategories = async () => {
+    try {
+      const response = await fetch('http://localhost:4000/api/teams/categories/list');
+      if (response.ok) {
+        const data = await response.json();
+        setTeamCategories(data.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch team categories:', err);
+    }
+  };
+
+  const fetchTeams = async () => {
+    try {
+      const response = await fetch('http://localhost:4000/api/teams?isActive=true');
+      if (response.ok) {
+        const data = await response.json();
+        setTeams(data.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch teams:', err);
     }
   };
 
@@ -194,12 +234,35 @@ const Crews: React.FC = () => {
   const filteredCrews = crews.filter(crew => {
     const matchesSearch = crew.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          crew.description?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === 'all' || crew.category === categoryFilter;
+    const matchesCategory = categoryFilter === 'all' || crew.team_category === categoryFilter;
+    const matchesTeam = teamFilter === 'all' || crew.team_id === teamFilter;
     const matchesRecruiting = !recruitingOnly || crew.is_recruiting;
-    return matchesSearch && matchesCategory && matchesRecruiting;
+    return matchesSearch && matchesCategory && matchesTeam && matchesRecruiting;
   });
 
-  const categories = Array.from(new Set(crews.map(c => c.category).filter(Boolean)));
+  // Group crews by team
+  const groupedCrews = useMemo(() => {
+    if (!groupByTeam) {
+      return { 'All Crews': filteredCrews };
+    }
+
+    const grouped = filteredCrews.reduce((acc, crew) => {
+      const teamName = crew.team_name || 'Unassigned';
+      if (!acc[teamName]) {
+        acc[teamName] = [];
+      }
+      acc[teamName].push(crew);
+      return acc;
+    }, {} as Record<string, typeof filteredCrews>);
+
+    // Sort teams alphabetically
+    return Object.keys(grouped)
+      .sort()
+      .reduce((acc, key) => {
+        acc[key] = grouped[key];
+        return acc;
+      }, {} as Record<string, typeof filteredCrews>);
+  }, [filteredCrews, groupByTeam]);
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -221,7 +284,7 @@ const Crews: React.FC = () => {
       {/* Filters */}
       <Box sx={{ mb: 3 }}>
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3}>
             <TextField
               fullWidth
               placeholder="Search crews..."
@@ -236,22 +299,39 @@ const Crews: React.FC = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={2}>
             <FormControl fullWidth>
-              <InputLabel>Category</InputLabel>
+              <InputLabel>Team</InputLabel>
+              <Select
+                value={teamFilter}
+                label="Team"
+                onChange={(e) => setTeamFilter(e.target.value)}
+              >
+                <MenuItem value="all">All Teams</MenuItem>
+                {teams.map(team => (
+                  <MenuItem key={team.id} value={team.id}>
+                    {team.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <FormControl fullWidth>
+              <InputLabel>Team Category</InputLabel>
               <Select
                 value={categoryFilter}
-                label="Category"
+                label="Team Category"
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
                 <MenuItem value="all">All Categories</MenuItem>
-                {categories.map(cat => (
+                {teamCategories.map(cat => (
                   <MenuItem key={cat} value={cat}>{cat}</MenuItem>
                 ))}
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={2}>
             <FormControlLabel
               control={
                 <Switch
@@ -260,6 +340,17 @@ const Crews: React.FC = () => {
                 />
               }
               label="Recruiting Only"
+            />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={groupByTeam}
+                  onChange={(e) => setGroupByTeam(e.target.checked)}
+                />
+              }
+              label="Group by Team"
             />
           </Grid>
         </Grid>
@@ -347,71 +438,87 @@ const Crews: React.FC = () => {
       ) : error ? (
         <Alert severity="error">{error}</Alert>
       ) : (
-        <Grid container spacing={2}>
-          {filteredCrews.map(crew => {
-            const isInCrew = isUserInCrew(crew.id);
-            const userRole = getUserRoleInCrew(crew.id);
+        <Box>
+          {Object.entries(groupedCrews).map(([teamName, teamCrews]) => (
+            <Box key={teamName} sx={{ mb: 4 }}>
+              {groupByTeam && teamName !== 'All Crews' && (
+                <Typography variant="h5" sx={{ mb: 2, borderBottom: 2, borderColor: 'divider', pb: 1 }}>
+                  {teamName} ({teamCrews.length} crew{teamCrews.length !== 1 ? 's' : ''})
+                </Typography>
+              )}
+              <Grid container spacing={2}>
+                {teamCrews.map(crew => {
+                  const isInCrew = isUserInCrew(crew.id);
+                  const userRole = getUserRoleInCrew(crew.id);
 
-            return (
-              <Grid item xs={12} md={6} lg={4} key={crew.id}>
-                <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                  {crew.banner_url && (
-                    <Box
-                      sx={{
-                        height: 100,
-                        backgroundImage: `url(${crew.banner_url})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                      }}
-                    />
-                  )}
-                  <CardContent sx={{ flexGrow: 1 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 2 }}>
-                      {crew.logo_url && (
-                        <Avatar
-                          src={crew.logo_url}
-                          sx={{ width: 56, height: 56, mr: 2 }}
-                        />
-                      )}
-                      <Box sx={{ flexGrow: 1 }}>
-                        <Typography variant="h6" gutterBottom>
-                          {crew.name}
-                          {crew.code && (
-                            <Typography component="span" variant="caption" sx={{ ml: 1 }}>
-                              ({crew.code})
-                            </Typography>
-                          )}
-                        </Typography>
-                        {isInCrew && (
-                          <Chip
-                            label={userRole}
-                            color="primary"
-                            size="small"
-                            sx={{ mb: 1 }}
+                  return (
+                    <Grid item xs={12} md={6} lg={4} key={crew.id}>
+                      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                        {crew.banner_url && (
+                          <Box
+                            sx={{
+                              height: 100,
+                              backgroundImage: `url(${crew.banner_url})`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                            }}
                           />
                         )}
-                      </Box>
-                    </Box>
+                        <CardContent sx={{ flexGrow: 1 }}>
+                          {/* Team Badge */}
+                          {crew.team_name && (
+                            <Box sx={{ mb: 1 }}>
+                              <Chip
+                                label={`${crew.team_name}${crew.team_category ? ` - ${crew.team_category}` : ''}`}
+                                color="secondary"
+                                size="small"
+                                variant="outlined"
+                              />
+                            </Box>
+                          )}
 
-                    <Typography variant="body2" color="text.secondary" paragraph>
-                      {crew.description || 'No description available'}
-                    </Typography>
+                          <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 2 }}>
+                            {crew.logo_url && (
+                              <Avatar
+                                src={crew.logo_url}
+                                sx={{ width: 56, height: 56, mr: 2 }}
+                              />
+                            )}
+                            <Box sx={{ flexGrow: 1 }}>
+                              <Typography variant="h6" gutterBottom>
+                                {crew.name}
+                                {crew.code && (
+                                  <Typography component="span" variant="caption" sx={{ ml: 1 }}>
+                                    ({crew.code})
+                                  </Typography>
+                                )}
+                              </Typography>
+                              {isInCrew && (
+                                <Chip
+                                  label={userRole}
+                                  color="primary"
+                                  size="small"
+                                  sx={{ mb: 1 }}
+                                />
+                              )}
+                            </Box>
+                          </Box>
 
-                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
-                      <Chip
-                        icon={<PeopleIcon />}
-                        label={`${crew.member_count}/${crew.max_members}`}
-                        size="small"
-                      />
-                      {crew.category && (
-                        <Chip label={crew.category} size="small" variant="outlined" />
-                      )}
-                      {crew.is_recruiting && (
-                        <Chip label="Recruiting" color="success" size="small" />
-                      )}
-                      {crew.requires_approval && (
-                        <Chip label="Approval Required" size="small" variant="outlined" />
-                      )}
+                          <Typography variant="body2" color="text.secondary" paragraph>
+                            {crew.description || 'No description available'}
+                          </Typography>
+
+                          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
+                            <Chip
+                              icon={<PeopleIcon />}
+                              label={`${crew.member_count || 0}/${crew.max_members || 50}`}
+                              size="small"
+                            />
+                            {/* Always show Approval Required */}
+                            <Chip label="Approval Required" color="warning" size="small" />
+                            {crew.is_recruiting && (
+                              <Chip label="Recruiting" color="success" size="small" />
+                            )}
                     </Box>
 
                     {/* Contact info */}
@@ -473,10 +580,13 @@ const Crews: React.FC = () => {
                   </CardActions>
                 </Card>
               </Grid>
-            );
-          })}
-        </Grid>
-      )}
+                    );
+                  })}
+                </Grid>
+              </Box>
+            ))}
+          </Box>
+        )}
 
       {/* Join Crew Dialog */}
       <Dialog

@@ -8,12 +8,15 @@ class CrewController {
    */
   async getAllCrews(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { isActive, isRecruiting, category } = req.query;
+      const { isActive, isRecruiting, category, teamId, teamCategory, teamType } = req.query;
 
       const crews = await crewService.getAllCrews({
         isActive: isActive !== undefined ? isActive === 'true' : undefined,
         isRecruiting: isRecruiting !== undefined ? isRecruiting === 'true' : undefined,
-        category: category as string
+        category: category as string,  // Deprecated but kept for backward compatibility
+        teamId: teamId as string,
+        teamCategory: teamCategory as string,
+        teamType: teamType as string
       });
 
       res.json({

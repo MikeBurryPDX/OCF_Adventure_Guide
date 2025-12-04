@@ -7,6 +7,9 @@ const router = Router();
 // Authenticated routes (must come before parameterized routes)
 router.get('/user/my-teams', authenticate, teamController.getUserTeams);
 
+// Team categories endpoint (public)
+router.get('/categories/list', teamController.getTeamCategories);
+
 // Public routes (optional auth for enhanced features)
 router.get('/', optionalAuth, teamController.getAllTeams);
 router.get('/:id', optionalAuth, teamController.getTeamById);

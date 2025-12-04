@@ -9,21 +9,44 @@ export class CrewService {
   async getAllCrews(filters: {
     isActive?: boolean;
     isRecruiting?: boolean;
-    category?: string;
+    category?: string;  // Deprecated - use teamCategory instead
+    teamId?: string;
+    teamCategory?: string;
+    teamType?: string;
   } = {}) {
-    let query = knex('crews').select('*');
+    let query = knex('crews')
+      .leftJoin('teams', 'teams.id', 'crews.team_id')
+      .select(
+        'crews.*',
+        'teams.name as team_name',
+        'teams.code as team_code',
+        'teams.category as team_category',
+        'teams.type as team_type'
+      );
 
     if (filters.isActive !== undefined) {
-      query = query.where('is_active', filters.isActive);
+      query = query.where('crews.is_active', filters.isActive);
     }
     if (filters.isRecruiting !== undefined) {
-      query = query.where('is_recruiting', filters.isRecruiting);
+      query = query.where('crews.is_recruiting', filters.isRecruiting);
     }
+    // Keep for backward compatibility but deprecated
     if (filters.category) {
-      query = query.where('category', filters.category);
+      query = query.where('crews.category', filters.category);
+    }
+    // New team-based filters
+    if (filters.teamId) {
+      query = query.where('crews.team_id', filters.teamId);
+    }
+    if (filters.teamCategory) {
+      query = query.where('teams.category', filters.teamCategory);
+    }
+    if (filters.teamType) {
+      query = query.where('teams.type', filters.teamType);
     }
 
-    return query.orderBy('name', 'asc');
+    // Order by team name first, then crew name
+    return query.orderBy('teams.name', 'asc').orderBy('crews.name', 'asc');
   }
 
   /**

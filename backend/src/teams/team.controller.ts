@@ -299,6 +299,22 @@ class TeamController {
       next(error);
     }
   }
+
+  /**
+   * Get distinct team categories
+   */
+  async getTeamCategories(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const categories = await teamService.getTeamCategories();
+
+      res.json({
+        success: true,
+        data: categories
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export default new TeamController();

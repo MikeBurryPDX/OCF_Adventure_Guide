@@ -526,6 +526,20 @@ export class TeamService {
 
     return isTeamLead || isDelegate || (member && member.can_manage_crews);
   }
+
+  /**
+   * Get distinct team categories
+   */
+  async getTeamCategories(): Promise<string[]> {
+    const categories = await knex('teams')
+      .distinct('category')
+      .whereNotNull('category')
+      .where('is_active', true)
+      .orderBy('category', 'asc')
+      .pluck('category');
+
+    return categories;
+  }
 }
 
 export default new TeamService();
